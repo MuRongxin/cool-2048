@@ -59,6 +59,11 @@ class GameLogicTest {
     }
 
     @Test
+    fun `canMove detects vertical adjacent merge on full board`() {
+        assertTrue(GameLogic.canMove(listOf(listOf(2, 4), listOf(2, 8))))
+    }
+
+    @Test
     fun `emptyCells lists all zero positions`() {
         val cells = GameLogic.emptyCells(listOf(listOf(0, 2), listOf(4, 0)))
         assertEquals(setOf(0 to 0, 1 to 1), cells.toSet())
@@ -75,8 +80,22 @@ class GameLogicTest {
         val (moved, score) = GameLogic.moveGrid(grid, Direction.LEFT)!!
         assertEquals(listOf(4, 0, 0, 0), moved[0])
         assertEquals(listOf(8, 0, 0, 0), moved[1])
+        assertEquals(listOf(0, 0, 0, 0), moved[2])
         assertEquals(listOf(4, 4, 0, 0), moved[3])
         assertEquals(4 + 8 + 4 + 4, score)
+    }
+
+    @Test
+    fun `moveGrid slides entire board right`() {
+        val grid = listOf(
+            listOf(2, 0, 2, 0),
+            listOf(0, 0, 0, 0),
+            listOf(0, 0, 0, 0),
+            listOf(0, 0, 0, 0)
+        )
+        val (moved, score) = GameLogic.moveGrid(grid, Direction.RIGHT)!!
+        assertEquals(listOf(0, 0, 0, 4), moved[0])
+        assertEquals(4, score)
     }
 
     @Test

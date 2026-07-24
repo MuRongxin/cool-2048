@@ -57,7 +57,8 @@ object GameLogic {
             totalScore += score
             coords.forEachIndexed { k, (r, c) -> out[r][c] = newValues[k] }
         }
-        return if (out.map { it.toList() } == grid) null else (out.map { it.toList() } to totalScore)
+        val result = out.map { it.toList() }
+        return if (result == grid) null else (result to totalScore)
     }
 
     /** 某条线的坐标，按“移动目的地在前”的顺序排列。 */
