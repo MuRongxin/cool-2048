@@ -116,4 +116,43 @@ class GameEngineTest {
         assertEquals(4, row0[0])
         assertEquals(4, row0[1])
     }
+
+    @Test
+    fun `undo restores tiles and score after a move`() {
+        val e = engineWith(listOf(
+            listOf(2, 2, 0, 0),
+            listOf(0, 0, 0, 0),
+            listOf(0, 0, 0, 0),
+            listOf(0, 0, 0, 0)
+        ))
+        val beforeTiles = e.tiles
+        e.move(Direction.LEFT)
+        assertTrue(e.canUndo())
+        assertTrue(e.undo())
+        assertEquals(beforeTiles, e.tiles)
+        assertEquals(0, e.score)
+        assertFalse(e.canUndo())
+    }
+
+    @Test
+    fun `undo on fresh game returns false`() {
+        val e = GameEngine(4, Random(1))
+        e.newGame()
+        assertFalse(e.undo())
+    }
+
+    @Test
+    fun `multiple undos walk back multiple moves`() {
+        val e = engineWith(listOf(
+            listOf(2, 2, 4, 4),
+            listOf(0, 0, 0, 0),
+            listOf(0, 0, 0, 0),
+            listOf(0, 0, 0, 0)
+        ))
+        e.move(Direction.LEFT)
+        e.move(Direction.RIGHT)
+        assertTrue(e.undo())
+        assertTrue(e.undo())
+        assertFalse(e.canUndo())
+    }
 }
