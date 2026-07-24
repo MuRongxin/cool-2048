@@ -22,8 +22,8 @@ core/     纯 Kotlin 游戏引擎（无 Android 依赖，可完整单元测试�
   GameEngine      移动/合并/生成新块/胜负判定/悔棋快照，按 gridSize 参数化
   MoveResult      事件流：Move / Merge / Spawn / 得分增量 / 连击数
 ai/       AutoPlayer — 加权启发式（单调性+平滑度+空格数+大数靠角）+ 浅层 expectimax，可调速
-ui/       GameScreen（HUD + 棋盘 + 粒子 Canvas 叠加层）、主题/模式选择弹层、
-          胜负对话框、成就弹窗
+ui/       GameScreen（HUD + 棋盘 + 粒子 Canvas 叠加层）、设置弹层
+          （主题切换、模式/棋盘尺寸选择、音效与震动开关）、胜负对话框、成就弹窗
 theme/    4 套主题定义：配色、质感、粒子参数、字体风格
 data/     DataStore 仓库：各模式最高分、设置、成就、当前对局自动存档
 fx/       SoundManager（程序合成音调，零音频资源文件）、HapticsManager
