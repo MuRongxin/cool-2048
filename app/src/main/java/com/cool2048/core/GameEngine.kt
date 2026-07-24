@@ -94,7 +94,8 @@ class GameEngine(
         }
 
         if (events.isEmpty()) {
-            return MoveResult(emptyList(), 0, 0, moved = false, gameOver = !canMove(), wonJustNow = false)
+            gameOver = !canMove()
+            return MoveResult(emptyList(), 0, 0, moved = false, gameOver = gameOver, wonJustNow = false)
         }
 
         history.addLast(before)

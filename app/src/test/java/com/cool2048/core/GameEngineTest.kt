@@ -100,4 +100,20 @@ class GameEngineTest {
         assertEquals(4, values[0][0])
         assertEquals(4, values[1][0])
     }
+
+    @Test
+    fun `engine does not chain merges`() {
+        val e = engineWith(listOf(
+            listOf(2, 2, 2, 2),
+            listOf(0, 0, 0, 0),
+            listOf(0, 0, 0, 0),
+            listOf(0, 0, 0, 0)
+        ))
+        val result = e.move(Direction.LEFT)
+        assertEquals(8, result.scoreDelta) // [2,2,2,2] -> [4,4]，而不是 [8]
+        assertEquals(2, result.mergeCount)
+        val row0 = e.gridValues()[0]
+        assertEquals(4, row0[0])
+        assertEquals(4, row0[1])
+    }
 }
