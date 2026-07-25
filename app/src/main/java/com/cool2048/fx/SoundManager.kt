@@ -13,17 +13,17 @@ class SoundManager {
     var enabled: Boolean = true
     private val executor = Executors.newSingleThreadExecutor()
 
-    /** 移动：极短的低促音。 */
-    fun onMove() = play(196.0, 40)
+    /** 移动：极短的促音（手机扬声器友好频段）。 */
+    fun onMove() = play(520.0, 40)
 
-    /** 无效滑动（撞墙）：低沉下滑音。 */
-    fun onInvalid() = playSweep(150.0, 105.0, 90)
+    /** 无效滑动（撞墙）：下滑音。 */
+    fun onInvalid() = playSweep(320.0, 180.0, 90)
 
     /** 悔棋：下行滑音。 */
-    fun onUndo() = playSweep(440.0, 260.0, 90)
+    fun onUndo() = playSweep(660.0, 330.0, 90)
 
     /** 新局/按钮：轻脆点击。 */
-    fun onButton() = play(700.0, 30)
+    fun onButton() = play(900.0, 30)
 
     /** 成就解锁：清脆双音风铃。 */
     fun onAchievement() {
@@ -39,28 +39,28 @@ class SoundManager {
     fun onMerge(combo: Int) {
         val semitones = intArrayOf(0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24)
         val idx = (combo - 1).coerceIn(0, semitones.lastIndex)
-        play(220.0 * 2.0.pow(semitones[idx] / 12.0), 120)
+        play(440.0 * 2.0.pow(semitones[idx] / 12.0), 120)
     }
 
     /** 大数字合并（>=256）：合并音之上叠加纯五度和声。 */
     fun onBigMerge(combo: Int) {
         val semitones = intArrayOf(0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24)
         val idx = (combo - 1).coerceIn(0, semitones.lastIndex)
-        val base = 220.0 * 2.0.pow(semitones[idx] / 12.0)
+        val base = 440.0 * 2.0.pow(semitones[idx] / 12.0)
         play(base, 140)
         play(base * 1.5, 140) // 纯五度
     }
 
     /** 胜利：上行琶音。 */
     fun onWin() {
-        listOf(261.6, 329.6, 392.0, 523.2).forEachIndexed { i, f ->
+        listOf(523.2, 659.2, 784.0, 1046.5).forEachIndexed { i, f ->
             runCatching { executor.execute { Thread.sleep(i * 110L); synth(f, 220) } }
         }
     }
 
     /** 失败：下行两音。 */
     fun onLose() {
-        listOf(220.0, 146.8).forEachIndexed { i, f ->
+        listOf(440.0, 293.7).forEachIndexed { i, f ->
             runCatching { executor.execute { Thread.sleep(i * 200L); synth(f, 260) } }
         }
     }
@@ -88,7 +88,7 @@ class SoundManager {
                 val freq = fromHz + (toHz - fromHz) * progress
                 phase += 2 * PI * freq / sampleRate
                 val envelope = 1.0 - progress
-                buf[i] = (sin(phase) * envelope * 9000).toInt().toShort()
+                buf[i] = (sin(phase) * envelope * 20000).toInt().toShort()
             }
             playBuffer(buf, durationMs)
         }
@@ -103,7 +103,7 @@ class SoundManager {
             for (i in 0 until n) {
                 val t = i.toDouble() / sampleRate
                 val envelope = 1.0 - i.toDouble() / n
-                buf[i] = (sin(2 * PI * freq * t) * envelope * 9000).toInt().toShort()
+                buf[i] = (sin(2 * PI * freq * t) * envelope * 20000).toInt().toShort()
             }
             playBuffer(buf, durationMs)
         }
