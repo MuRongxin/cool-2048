@@ -1,6 +1,6 @@
 # Cool 2048 — 产品设计规格说明书
 
-版本：v3.1（2026-07-25，经独立评审修订）
+版本：v3.2（2026-07-25，AI 抽样限宽按尺寸自适应）
 性质：环境无关的完整产品规格。本文档自包含，不依赖任何特定代码库、机器路径或开发环境；实现者可据此从零构建出行为一致的产品。
 
 ---
@@ -134,7 +134,8 @@ expectimax(grid, depth):            # 随机层：系统即将生成新块
     if depth <= 0: return evaluate(grid)
     cells = emptyCells(grid)
     if cells 为空: return playerNode(grid, depth)
-    if cells.size > 10: cells = 均匀抽样至多 10 个（控制分支规模；抽样方式不限，均匀无偏即可）
+    cap = 棋盘 >= 6×6 时 6，否则 10        # 大棋盘更激进的限宽
+    if cells.size > cap: cells = 均匀抽样至多 cap 个（抽样方式不限，均匀无偏即可）
     return Σ_{c∈cells} [ 0.9/|cells| × playerNode(grid+c处放2, depth)
                        + 0.1/|cells| × playerNode(grid+c处放4, depth) ]
 
@@ -309,9 +310,6 @@ playerNode(grid, depth):            # 玩家层：选择最优方向
 
 自适应图标（Adaptive Icon，minSdk 26 全覆盖）：
 
-- **前景**：2×2 圆角方块阵列，四格分别为青 `2`、蓝 `0`、紫 `4`、金 `8`（装饰性配色，取自 neon 主题色板），数字带霓虹发光，内容位于安全区内
-- **背景**：深海军蓝对角渐变（`#0B0E1A → #1A2140`）
-- 任何遮罩形状（圆/方/水滴）下均不得裁切到数字
 
 ## 14. 边界情况（必须正确处理）
 
