@@ -17,6 +17,8 @@ fun rememberShake(state: GameUiState): Float {
             shake.animateTo(12f, tween(35))
             shake.animateTo(-9f, tween(35))
             shake.animateTo(0f, spring(dampingRatio = Spring.DampingRatioHighBouncy))
+        } else if (shake.value != 0f) {
+            shake.animateTo(0f, tween(80))
         }
     }
     return shake.value

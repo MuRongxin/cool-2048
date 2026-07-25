@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +43,7 @@ import kotlin.math.cos
 import kotlin.math.log2
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.flow.first
 
 @Composable
 fun GameBoard(state: GameUiState, theme: GameTheme, modifier: Modifier = Modifier) {
@@ -161,9 +163,12 @@ private fun ParticleOverlay(state: GameUiState, theme: GameTheme, cell: Dp, gap:
         }
     }
 
-    // 帧循环：更新粒子直到全部消亡
-    LaunchedEffect(particles.isNotEmpty()) {
-        while (particles.isNotEmpty()) {
+    // 帧循环：有粒子时逐帧更新，空时挂起等待新爆发
+    LaunchedEffect(Unit) {
+        while (true) {
+            if (particles.isEmpty()) {
+                snapshotFlow { particles.isNotEmpty() }.first { it }
+            }
             withFrameMillis {
                 particles.forEach { p ->
                     p.x += p.vx
