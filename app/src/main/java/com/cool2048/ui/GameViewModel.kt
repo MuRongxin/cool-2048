@@ -12,6 +12,7 @@ import com.cool2048.core.TileEvent
 import com.cool2048.data.AppSettings
 import com.cool2048.data.GameRepository
 import com.cool2048.data.SaveCodec
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class GameViewModel(private val repo: GameRepository) : ViewModel() {
 
@@ -125,7 +127,9 @@ class GameViewModel(private val repo: GameRepository) : ViewModel() {
                 delay(_ui.value.aiDelayMs)
                 val s = _ui.value
                 if (s.gameOver || timedOut) break
-                val dir = autoPlayer.bestMove(engine.gridValues()) ?: break
+                val grid = engine.gridValues()
+                // bestMove 为纯计算，放到后台线程避免阻塞 UI 动画
+                val dir = withContext(Dispatchers.Default) { autoPlayer.bestMove(grid) } ?: break
                 val result = engine.move(dir)
                 if (result.moved) afterMove(result) else break
             }

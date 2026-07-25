@@ -4,6 +4,7 @@ import com.cool2048.core.Direction
 import com.cool2048.core.GameLogic
 import kotlin.math.abs
 import kotlin.math.ln
+import kotlin.math.pow
 import kotlin.random.Random
 
 class AutoPlayer(private val random: Random = Random.Default) {
@@ -28,16 +29,17 @@ class AutoPlayer(private val random: Random = Random.Default) {
     /**
      * 随机层：grid 是玩家刚走完的局面，系统在空格随机生成 2（90%）或 4（10%），
      * 对所有生成结果按概率取期望值。depth 耗尽时直接评估当前局面；
-     * 空格过多时均匀抽样至多 10 个空格以控制分支规模。
+     * 空格过多时均匀抽样以控制分支规模（6×6 更激进，上限 6 个）。
      */
     private fun expectimax(grid: List<List<Int>>, depth: Int): Double {
         if (depth <= 0) return evaluate(grid)
         val empty = GameLogic.emptyCells(grid)
         if (empty.isEmpty()) return playerNode(grid, depth)
-        val cells = if (empty.size <= 10) {
+        val cap = if (grid.size >= 6) 6 else 10
+        val cells = if (empty.size <= cap) {
             empty
         } else {
-            empty.chunked((empty.size + 9) / 10).map { it.first() }
+            empty.chunked((empty.size + cap - 1) / cap).map { it.first() }
         }
         var expected = 0.0
         val p2 = 0.9 / cells.size
@@ -72,46 +74,64 @@ class AutoPlayer(private val random: Random = Random.Default) {
     /** 启发式评估：空格越多越好、相邻越平滑越好、行列越单调越好、最大数在角上加分。 */
     fun evaluate(grid: List<List<Int>>): Double {
         val size = grid.size
-        val empty = GameLogic.emptyCells(grid).size
-
+        var empty = 0
         var smoothness = 0.0
+        var monotonicity = 0.0
+        var maxVal = 0
+
+        // 单遍扫描：空格数 + 最大值 + 平滑度（仅向右/向下，每对计一次）
         for (r in 0 until size) {
             for (c in 0 until size) {
                 val v = grid[r][c]
-                if (v == 0) continue
-                val lv = ln(v.toDouble())
+                if (v == 0) {
+                    empty++
+                    continue
+                }
+                if (v > maxVal) maxVal = v
+                val lv = logv(v)
                 if (c + 1 < size && grid[r][c + 1] != 0) {
-                    smoothness -= abs(lv - ln(grid[r][c + 1].toDouble()))
+                    smoothness -= abs(lv - logv(grid[r][c + 1]))
                 }
                 if (r + 1 < size && grid[r + 1][c] != 0) {
-                    smoothness -= abs(lv - ln(grid[r + 1][c].toDouble()))
+                    smoothness -= abs(lv - logv(grid[r + 1][c]))
                 }
             }
         }
 
-        var monotonicity = 0.0
-        for (r in 0 until size) {
-            val row = grid[r].filter { it != 0 }.map { ln(it.toDouble()) }
-            monotonicity += monoScore(row)
-            val col = (0 until size).map { grid[it][r] }.filter { it != 0 }.map { ln(it.toDouble()) }
-            monotonicity += monoScore(col)
+        // 单调性：每行/列取递增/递减中惩罚较小者（零分配内联）
+        for (i in 0 until size) {
+            monotonicity += monoLine(grid, i, isRow = true)
+            monotonicity += monoLine(grid, i, isRow = false)
         }
 
-        val maxVal = grid.flatten().max()
         val inCorner = grid[0][0] == maxVal || grid[0][size - 1] == maxVal ||
             grid[size - 1][0] == maxVal || grid[size - 1][size - 1] == maxVal
-        val cornerBonus = if (inCorner) ln(maxVal.toDouble()) * 10.0 else 0.0
+        val cornerBonus = if (maxVal > 0 && inCorner) logv(maxVal) * 10.0 else 0.0
 
         return empty * 270.0 + smoothness * 0.1 + monotonicity * 1.0 + cornerBonus
     }
 
-    /** 单调性：取递增/递减两种趋势中惩罚较小的（即更单调的）。 */
-    private fun monoScore(values: List<Double>): Double {
+    /** ln 查表：方块值恒为 2^k（k 为二进制末尾零位数），避免大量 ln() 调用。 */
+    private val lnTable = DoubleArray(18) { k -> ln(2.0.pow(k.toDouble())) }
+
+    private fun logv(v: Int): Double = lnTable[Integer.numberOfTrailingZeros(v)]
+
+    /** 单线单调性：跳过空格，取递增/递减两种趋势中惩罚较小的。 */
+    private fun monoLine(grid: List<List<Int>>, index: Int, isRow: Boolean): Double {
+        var prev = 0.0
+        var hasPrev = false
         var inc = 0.0
         var dec = 0.0
-        for (i in 0 until values.size - 1) {
-            val d = values[i + 1] - values[i]
-            if (d > 0) dec -= d else inc += d
+        for (j in grid.indices) {
+            val v = if (isRow) grid[index][j] else grid[j][index]
+            if (v == 0) continue
+            val lv = logv(v)
+            if (hasPrev) {
+                val d = lv - prev
+                if (d > 0) dec -= d else inc += d
+            }
+            prev = lv
+            hasPrev = true
         }
         return maxOf(inc, dec)
     }

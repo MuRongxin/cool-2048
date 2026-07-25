@@ -50,8 +50,9 @@ object GameLogic {
         val size = grid.size
         val out = MutableList(size) { MutableList(size) { 0 } }
         var totalScore = 0
+        val lines = lines(size, dir)
         for (line in 0 until size) {
-            val coords = lineCoords(size, dir, line)
+            val coords = lines[line]
             val values = coords.map { (r, c) -> grid[r][c] }
             val (newValues, score) = slideLine(values)
             totalScore += score
@@ -60,6 +61,12 @@ object GameLogic {
         val result = out.map { it.toList() }
         return if (result == grid) null else (result to totalScore)
     }
+
+    /** 线坐标缓存：AI 搜索反复调用 moveGrid，避免每次重建坐标列表。 */
+    private val linesCache = HashMap<Pair<Int, Direction>, List<List<Pair<Int, Int>>>>()
+
+    private fun lines(size: Int, dir: Direction): List<List<Pair<Int, Int>>> =
+        linesCache.getOrPut(size to dir) { (0 until size).map { lineCoords(size, dir, it) } }
 
     /** 某条线的坐标，按“移动目的地在前”的顺序排列。 */
     fun lineCoords(size: Int, dir: Direction, lineIndex: Int): List<Pair<Int, Int>> {
