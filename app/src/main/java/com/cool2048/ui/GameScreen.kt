@@ -71,12 +71,32 @@ fun GameScreen(vm: GameViewModel) {
             sound.onMove()
             haptics.onMove()
             if (state.combo > 0) {
-                sound.onMerge(state.combo)
                 val maxMerge = state.lastMoveEvents
                     .filterIsInstance<TileEvent.Merged>()
                     .maxOfOrNull { it.value } ?: 2
+                if (maxMerge >= 256) sound.onBigMerge(state.combo) else sound.onMerge(state.combo)
                 haptics.onMerge(log2(maxMerge.toFloat()).toInt())
             }
+        }
+    }
+    // 无效滑动：撞墙音 + 双震
+    LaunchedEffect(state.invalidMoveCounter) {
+        if (state.invalidMoveCounter > 0) {
+            sound.onInvalid()
+            haptics.onInvalid()
+        }
+    }
+    // 成就解锁：风铃 + 轻震
+    LaunchedEffect(state.newAchievement?.id) {
+        if (state.newAchievement != null) {
+            sound.onAchievement()
+            haptics.onAchievement()
+        }
+    }
+    // 计时模式最后 10 秒滴答
+    LaunchedEffect(state.timeLeftSec) {
+        if (state.mode == GameMode.TIMED && state.timeLeftSec in 1..10 && !state.gameOver) {
+            sound.onTick()
         }
     }
     LaunchedEffect(state.won) { if (state.won && !state.wonDialogSeen) sound.onWin() }
@@ -103,7 +123,11 @@ fun GameScreen(vm: GameViewModel) {
         ) {
             TopBar(state, theme, onSettings = { showSettings = true })
             Spacer(Modifier.height(12.dp))
-            ScoreHud(state, vm)
+            ScoreHud(
+                state, vm,
+                onUndoClick = { sound.onUndo(); vm.undo() },
+                onNewGameClick = { sound.onButton(); vm.newGame() }
+            )
             Spacer(Modifier.height(16.dp))
             Box(
                 Modifier
@@ -175,12 +199,17 @@ private fun TopBar(state: GameUiState, theme: GameTheme, onSettings: () -> Unit)
 }
 
 @Composable
-private fun ScoreHud(state: GameUiState, vm: GameViewModel) {
+private fun ScoreHud(
+    state: GameUiState,
+    vm: GameViewModel,
+    onUndoClick: () -> Unit,
+    onNewGameClick: () -> Unit
+) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ScoreCard("得分", state.score, state.scoreDelta, state.moveCounter, Modifier.weight(1f))
         ScoreCard("最高", state.best, 0, 0L, Modifier.weight(1f))
-        OutlinedButton(onClick = vm::undo, enabled = state.canUndo) { Text("悔棋") }
-        Button(onClick = { vm.newGame() }) { Text("新局") }
+        OutlinedButton(onClick = onUndoClick, enabled = state.canUndo) { Text("悔棋") }
+        Button(onClick = onNewGameClick) { Text("新局") }
     }
 }
 

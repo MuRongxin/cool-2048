@@ -63,7 +63,10 @@ class GameViewModel(private val repo: GameRepository) : ViewModel() {
         if (s.gameOver || timedOut) return
         if (s.mode == GameMode.AI_DEMO && s.aiPlaying) stopAi() // 接管
         val result = engine.move(dir)
-        if (!result.moved) return
+        if (!result.moved) {
+            _ui.update { it.copy(invalidMoveCounter = it.invalidMoveCounter + 1) }
+            return
+        }
         afterMove(result)
     }
 

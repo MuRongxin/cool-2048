@@ -33,5 +33,7 @@ data class GameUiState(
     val scoreDelta: Int = 0,
     val newAchievement: AchievementDef? = null,
     /** 每成功移动一次 +1，UI 用它触发粒子/音效/飘字。 */
-    val moveCounter: Long = 0
+    val moveCounter: Long = 0,
+    /** 每次无效滑动 +1，UI 用它触发"撞墙"音效与震动。 */
+    val invalidMoveCounter: Long = 0
 )

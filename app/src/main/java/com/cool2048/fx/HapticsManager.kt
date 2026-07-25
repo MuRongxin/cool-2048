@@ -18,6 +18,23 @@ class HapticsManager(context: Context) {
     /** 失败：长震。 */
     fun onGameOver() = vib(280, 200)
 
+    /** 无效滑动：短促双震。 */
+    fun onInvalid() {
+        if (!enabled) return
+        runCatching {
+            vibrator?.vibrate(
+                VibrationEffect.createWaveform(
+                    longArrayOf(0, 25, 50, 25),
+                    intArrayOf(0, 90, 0, 90),
+                    -1
+                )
+            )
+        }
+    }
+
+    /** 成就解锁：轻快一击。 */
+    fun onAchievement() = vib(40, 160)
+
     private fun vib(ms: Long, amplitude: Int) {
         if (!enabled) return
         runCatching {
