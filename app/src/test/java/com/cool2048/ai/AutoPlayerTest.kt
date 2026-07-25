@@ -1,11 +1,13 @@
 package com.cool2048.ai
 
 import com.cool2048.core.Direction
+import com.cool2048.core.GameEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 class AutoPlayerTest {
 
@@ -64,5 +66,35 @@ class AutoPlayerTest {
             listOf(0, 0, 0, 0)
         )
         assertTrue(ai.evaluate(sparse) > ai.evaluate(crowded))
+    }
+
+    @Test
+    fun `deeper search still only returns legal moves`() {
+        // 只有 UP 无效，其余方向都合法
+        val grid = listOf(
+            listOf(0, 2, 0, 0),
+            listOf(0, 0, 0, 0),
+            listOf(0, 0, 0, 0),
+            listOf(0, 0, 0, 0)
+        )
+        val move = ai.bestMove(grid, depth = 2)
+        assertNotNull(move)
+        assertTrue(move != Direction.UP)
+    }
+
+    @Test(timeout = 60_000)
+    fun `AI with expectimax depth 2 reaches 128 in a full simulated game`() {
+        val engine = GameEngine(4, Random(42))
+        val strongAi = AutoPlayer(Random(1))
+        engine.newGame()
+        var moves = 0
+        var maxTile = 0
+        while (!engine.gameOver && moves < 5000 && maxTile < 128) {
+            val dir = strongAi.bestMove(engine.gridValues(), depth = 2) ?: break
+            engine.move(dir)
+            moves++
+            maxTile = engine.tiles.maxOf { it.value }
+        }
+        assertTrue("max tile was $maxTile after $moves moves", maxTile >= 128)
     }
 }
