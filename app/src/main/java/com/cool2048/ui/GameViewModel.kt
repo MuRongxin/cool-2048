@@ -48,6 +48,7 @@ class GameViewModel(private val repo: GameRepository) : ViewModel() {
                 ?.let { SaveCodec.decode(it) }
             if (saved != null && saved.first == settings.gridSize) {
                 engine.restore(saved.second)
+                _ui.update { it.copy(wonDialogSeen = engine.won) }
             } else {
                 engine.newGame()
             }
@@ -68,7 +69,10 @@ class GameViewModel(private val repo: GameRepository) : ViewModel() {
     }
 
     fun undo() {
-        if (engine.undo()) publish(emptyList(), null)
+        if (engine.undo()) {
+            publish(emptyList(), null)
+            viewModelScope.launch { saveGame() }
+        }
     }
 
     fun newGame(mode: GameMode = _ui.value.mode, gridSize: Int = _ui.value.gridSize) {

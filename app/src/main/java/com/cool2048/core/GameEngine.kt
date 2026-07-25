@@ -28,7 +28,7 @@ class GameEngine(
     fun restore(s: GameSnapshot) {
         tiles = s.tiles
         score = s.score
-        gameOver = s.gameOver
+        gameOver = s.gameOver || !canMove()
         won = s.won
         nextId = s.nextId
         history.clear()
