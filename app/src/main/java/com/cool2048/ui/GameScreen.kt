@@ -95,6 +95,7 @@ fun GameScreen(vm: GameViewModel) {
             .fillMaxSize()
             .background(theme.backgroundBrush)
             .windowInsetsPadding(WindowInsets.safeDrawing)
+            .swipeDetector(vm)
     ) {
         Column(
             Modifier.fillMaxSize().padding(16.dp),
@@ -108,7 +109,6 @@ fun GameScreen(vm: GameViewModel) {
                 Modifier
                     .fillMaxWidth()
                     .graphicsLayer { translationX = shakeX }
-                    .swipeDetector(vm)
             ) {
                 GameBoard(state, theme, Modifier.fillMaxWidth())
             }
