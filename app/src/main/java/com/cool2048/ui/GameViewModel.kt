@@ -55,7 +55,6 @@ class GameViewModel(private val repo: GameRepository) : ViewModel() {
             _ui.update { it.copy(best = repo.loadBest(mode.name, settings.gridSize)) }
             publish(emptyList(), null)
             if (mode == GameMode.TIMED) startTimer()
-            if (mode == GameMode.AI_DEMO) startAi()
         }
     }
 
@@ -94,7 +93,6 @@ class GameViewModel(private val repo: GameRepository) : ViewModel() {
         }
         publish(emptyList(), null)
         if (mode == GameMode.TIMED) startTimer()
-        if (mode == GameMode.AI_DEMO) startAi()
     }
 
     fun setTheme(id: String) {

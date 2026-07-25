@@ -20,12 +20,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -113,10 +113,32 @@ fun GameScreen(vm: GameViewModel) {
                 GameBoard(state, theme, Modifier.fillMaxWidth())
             }
             if (state.mode == GameMode.AI_DEMO) {
-                Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { if (state.aiPlaying) vm.stopAi() else vm.startAi() }) {
-                    Text(if (state.aiPlaying) "暂停 AI" else "继续 AI（点棋盘滑动可随时接管）")
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { if (state.aiPlaying) vm.stopAi() else vm.startAi() },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(if (state.aiPlaying) "⏸ 暂停 AI" else "▶ 启动 AI")
+                    }
+                    listOf(600L to "慢", 350L to "中", 150L to "快").forEach { (ms, label) ->
+                        FilterChip(
+                            selected = state.aiDelayMs == ms,
+                            onClick = { vm.setAiDelay(ms) },
+                            label = { Text(label) }
+                        )
+                    }
                 }
+                Text(
+                    "滑动屏幕可随时接管",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = theme.contentColor,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
         }
         AchievementBanner(state, vm, Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
