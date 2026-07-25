@@ -26,21 +26,21 @@ class SoundManager {
     /** 胜利：上行琶音。 */
     fun onWin() {
         listOf(261.6, 329.6, 392.0, 523.2).forEachIndexed { i, f ->
-            executor.execute { Thread.sleep(i * 110L); synth(f, 220) }
+            runCatching { executor.execute { Thread.sleep(i * 110L); synth(f, 220) } }
         }
     }
 
     /** 失败：下行两音。 */
     fun onLose() {
         listOf(220.0, 146.8).forEachIndexed { i, f ->
-            executor.execute { Thread.sleep(i * 200L); synth(f, 260) }
+            runCatching { executor.execute { Thread.sleep(i * 200L); synth(f, 260) } }
         }
     }
 
     fun release() = executor.shutdown()
 
     private fun play(freq: Double, durationMs: Int) {
-        executor.execute { synth(freq, durationMs) }
+        runCatching { executor.execute { synth(freq, durationMs) } }
     }
 
     private fun synth(freq: Double, durationMs: Int) {
