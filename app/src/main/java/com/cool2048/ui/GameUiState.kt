@@ -26,6 +26,8 @@ data class GameUiState(
     val canUndo: Boolean = false,
     val timeLeftSec: Int = 180,
     val aiPlaying: Boolean = false,
+    /** AI 演示每步间隔（毫秒），可在设置中调节。 */
+    val aiDelayMs: Long = 350,
     val lastMoveEvents: List<TileEvent> = emptyList(),
     val combo: Int = 0,
     val scoreDelta: Int = 0,

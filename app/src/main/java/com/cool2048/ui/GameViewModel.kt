@@ -121,7 +121,7 @@ class GameViewModel(private val repo: GameRepository) : ViewModel() {
         _ui.update { it.copy(aiPlaying = true) }
         aiJob = viewModelScope.launch {
             while (true) {
-                delay(350)
+                delay(_ui.value.aiDelayMs)
                 val s = _ui.value
                 if (s.gameOver || timedOut) break
                 val dir = autoPlayer.bestMove(engine.gridValues()) ?: break
@@ -136,6 +136,8 @@ class GameViewModel(private val repo: GameRepository) : ViewModel() {
         aiJob?.cancel()
         _ui.update { it.copy(aiPlaying = false) }
     }
+
+    fun setAiDelay(ms: Long) = _ui.update { it.copy(aiDelayMs = ms) }
 
     private fun startTimer() {
         timerJob?.cancel()

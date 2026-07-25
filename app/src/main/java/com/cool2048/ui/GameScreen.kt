@@ -45,11 +45,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cool2048.core.Direction
+import com.cool2048.core.TileEvent
 import com.cool2048.fx.HapticsManager
 import com.cool2048.fx.SoundManager
 import com.cool2048.theme.GameTheme
 import com.cool2048.theme.Themes
 import kotlin.math.abs
+import kotlin.math.log2
 import kotlin.math.max
 
 @Composable
@@ -70,7 +72,10 @@ fun GameScreen(vm: GameViewModel) {
             haptics.onMove()
             if (state.combo > 0) {
                 sound.onMerge(state.combo)
-                haptics.onMerge(state.combo)
+                val maxMerge = state.lastMoveEvents
+                    .filterIsInstance<TileEvent.Merged>()
+                    .maxOfOrNull { it.value } ?: 2
+                haptics.onMerge(log2(maxMerge.toFloat()).toInt())
             }
         }
     }

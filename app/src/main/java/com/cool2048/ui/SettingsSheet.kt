@@ -92,6 +92,22 @@ fun SettingsSheet(state: GameUiState, vm: GameViewModel, onDismiss: () -> Unit) 
                 }
             }
 
+            if (state.mode == GameMode.AI_DEMO) {
+                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                Text("AI 速度", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(8.dp))
+                Row {
+                    listOf(600L to "慢", 350L to "中", 150L to "快").forEach { (ms, label) ->
+                        FilterChip(
+                            selected = state.aiDelayMs == ms,
+                            onClick = { vm.setAiDelay(ms) },
+                            label = { Text(label) },
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
+                    }
+                }
+            }
+
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("音效")
