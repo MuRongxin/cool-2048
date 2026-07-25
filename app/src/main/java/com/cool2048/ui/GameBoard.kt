@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,7 +56,7 @@ fun GameBoard(state: GameUiState, theme: GameTheme, modifier: Modifier = Modifie
         }
 
         // 方块
-        state.tiles.forEach { t -> AnimatedTile(t, cell, gap, theme) }
+        state.tiles.forEach { t -> key(t.id) { AnimatedTile(t, cell, gap, theme) } }
 
         // 粒子叠加层（Task 12 实现）
         ParticleOverlay(state, theme, cell, gap)
